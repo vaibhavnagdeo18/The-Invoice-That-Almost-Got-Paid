@@ -102,6 +102,4 @@ See [AI_LOG.md](AI_LOG.md) for the step-by-step log of prompts, design decisions
 4. Add supplier master-list matching and fuzzy vendor normalization.
 5. Add council SSO / basic clerk identity logging to the `approved_invoices` table.
 
-## Demo
 
-[TODO: Add link to demo video]
