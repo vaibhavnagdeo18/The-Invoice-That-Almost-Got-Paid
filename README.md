@@ -1,4 +1,4 @@
-# Invoice Checker: [TODO: Your Name]
+# Invoice Checker: Vaibhav Nagdeo
 
 ## The problem in my words
 
