@@ -102,4 +102,8 @@ See [AI_LOG.md](AI_LOG.md) for the step-by-step log of prompts, design decisions
 4. Add council SSO / basic clerk identity logging to the `approved_invoices` table.
 5. Expand the synthetic test suite with handwritten-only totals and multi-page PDFs.
 
+## Demo
+
+[Watch the demo video](https://drive.google.com/file/d/1ptUosz6o07nEG0GnSkDZMKjpbufgyqEo/view?usp=sharing)
+
 
