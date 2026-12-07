@@ -68,19 +68,19 @@ Ran `python3 -m unittest discover -s tests -p "test_*.py" -v`:
 - **Result:** 10/10 tests passed in 0.029s (testing `check()` rules, 2p tolerance, date rules, file validation, SQLite duplicate detection, and `/api/check` + `/api/approve` with mocked Gemini extraction).
 
 ### Verification log (synthetic test invoices)
-Generated 7 synthetic test invoices in `tests/fixtures/` via `python3 tests/generate_fixtures.py` and ran `python3 tests/run_tests.py --mock`:
+Generated 7 synthetic test invoices in `tests/fixtures/` via `python3 tests/generate_fixtures.py` and ran `python3 tests/run_tests.py` against the live Gemini API (7/7 passed):
 
 | Fixture | Source Scenario | Mode Run | Observed Verdict & Flags | Checked Against Source |
 | :--- | :--- | :--- | :--- | :--- |
-| `01_clean_invoice.pdf` | Clean digital PDF, GBP 1000 + 200 VAT = 1200 | `--mock` | `safe` (no flags), approved HTTP 200 | Matches fixture totals & dates |
-| `02_messy_scan.png` | Noisy blurred scan + pen scribble | `--mock` | `look` (`low_confidence_line_items`, `low_confidence_total`, `model_notes`) | Expected human look triggered |
-| `03_phone_photo_skew.jpg` | Tilted phone photo on dark desk | `--mock` | `look` (`model_notes`) | Expected skew note triggered |
-| `04_wrong_total.png` | 450 + 90 = 540, printed Total 590 | `--mock` | `stop` (`total_mismatch`) | Arithmetic mismatch caught |
-| `05_duplicate_invoice.pdf` | Re-upload of `INV-2026-001` | `--mock` | `stop` (`duplicate_invoice`) | Caught against SQLite log |
-| `06_ambiguous_date.png` | Invoice date `03/04/2026` | `--mock` | `stop` (`missing_invoice_date`), `look` (`model_notes`) | Null date caught as `stop` |
-| `07_credit_note.webp` | Credit note (`-250` + `-50` = `-300`) | `--mock` | `look` (`model_notes`) | Flagged for human review |
+| `01_clean_invoice.pdf` | Clean digital PDF, GBP 1000 + 200 VAT = 1200 | Live Gemini | `safe` (no flags), approved HTTP 200 | Matches fixture totals & dates |
+| `02_messy_scan.png` | Noisy blurred scan + pen scribble | Live Gemini | `look` (`model_notes`) | Human look triggered via `notes`; model confidence stayed >= 0.85 |
+| `03_phone_photo_skew.jpg` | Tilted phone photo on dark desk | Live Gemini | `safe` (no flags) | Gemini read skewed text cleanly with >= 0.85 confidence |
+| `04_wrong_total.png` | 450 + 90 = 540, printed Total 590 | Live Gemini | `stop` (`total_mismatch`) | Arithmetic mismatch caught by `check()` |
+| `05_duplicate_invoice.pdf` | Re-upload of `INV-2026-001` | Live Gemini | `stop` (`duplicate_invoice`) | Caught against SQLite approved log |
+| `06_ambiguous_date.png` | Invoice date `03/04/2026` | Live Gemini | `stop` (`missing_invoice_date`), `look` (`low_confidence_invoice_date`, `low_confidence_due_date`, `model_notes`) | Null date caught as `stop` + low confidence |
+| `07_credit_note.webp` | Credit note (`-250` + `-50` = `-300`) | Live Gemini | `look` (`model_notes`) | Flagged for human review |
 
-> **Honest note on live Gemini testing:** `GEMINI_API_KEY` was not available in the build environment, so live Gemini extraction has **not** been executed yet. Once `GEMINI_API_KEY` is set, run `python3 tests/run_tests.py` (without `--mock`) to verify real OCR/extraction accuracy on all 7 fixtures and update this table with any OCR misses.
+> **Honest observation from live run:** On `02_messy_scan.png`, Gemini caught the scan artifacts in `notes` (triggering `look`), though it still scored field confidences >= 0.85. On `03_phone_photo_skew.jpg`, Gemini read the 6.5°-tilted image accurately without flagging any issues (`safe`).
 
 ## How I used AI tools
 
@@ -88,7 +88,7 @@ See [AI_LOG.md](AI_LOG.md) for the step-by-step log of prompts, design decisions
 
 ## Known limits
 
-- **Live Gemini API not yet verified in this environment:** Only mocked extraction was run here (`--mock`); real-world OCR accuracy on `02_messy_scan.png` and `03_phone_photo_skew.jpg` needs a live run with `GEMINI_API_KEY`.
+- **Model confidence calibration:** On `02_messy_scan.png`, Gemini reported field confidences >= 0.85 despite visual noise, so the `look` verdict relied on `model_notes` rather than the `< 0.85` threshold.
 - **Ephemeral SQLite on Render free tier:** Render's free tier does not include persistent disk, so the SQLite duplicate log resets when the instance spins down or redeploys.
 - **Exact text normalization for duplicates:** Duplicate detection normalizes case and whitespace, but does not fuzzy-match vendor name variations (e.g., `Ltd` vs `Limited`).
 - **Single-file upload:** Clerks check one invoice at a time; batch zip/folder upload is not supported.
@@ -96,10 +96,10 @@ See [AI_LOG.md](AI_LOG.md) for the step-by-step log of prompts, design decisions
 
 ## What I'd do next
 
-1. Run `python3 tests/run_tests.py` against live Gemini 2.5 Flash and tune the extraction prompt/schema for any misread fields.
-2. Replace SQLite with a managed Postgres database (e.g., Neon or Render Postgres) so the approved log persists across deploys.
-3. Add a side-by-side PDF/image preview in the UI so the clerk doesn't have to switch windows when reviewing a `look` flag.
-4. Add supplier master-list matching and fuzzy vendor normalization.
-5. Add council SSO / basic clerk identity logging to the `approved_invoices` table.
+1. Replace SQLite with a managed Postgres database (e.g., Neon or Render Postgres) so the approved log persists across deploys.
+2. Add a side-by-side PDF/image preview in the UI so the clerk doesn't have to switch windows when reviewing a `look` flag.
+3. Add supplier master-list matching and fuzzy vendor normalization.
+4. Add council SSO / basic clerk identity logging to the `approved_invoices` table.
+5. Expand the synthetic test suite with handwritten-only totals and multi-page PDFs.
 
 
