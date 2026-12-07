@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice Checker</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f6f7f9;
+      --border: #d0d5dd;
+      --text: #101828;
+      --muted: #475467;
+      --focus: #155eef;
+
+      --safe-bg: #ecfdf3;
+      --safe-border: #12b76a;
+      --safe-text: #054f31;
+
+      --look-bg: #fffaeb;
+      --look-border: #f79009;
+      --look-text: #7a2e0e;
+
+      --stop-bg: #fef3f2;
+      --stop-border: #f04438;
+      --stop-text: #7a271a;
+
+      --btn-bg: #155eef;
+      --btn-text: #ffffff;
+      --btn-disabled-bg: #98a2b3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --border: #334155;
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --focus: #60a5fa;
+
+        --safe-bg: #052e16;
+        --safe-border: #22c55e;
+        --safe-text: #bbf7d0;
+
+        --look-bg: #422006;
+        --look-border: #f59e0b;
+        --look-text: #fde68a;
+
+        --stop-bg: #450a0a;
+        --stop-border: #ef4444;
+        --stop-text: #fecaca;
+
+        --btn-bg: #2563eb;
+        --btn-text: #ffffff;
+        --btn-disabled-bg: #475569;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 4px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin: 24px 0 8px;
+    }
+
+    p.subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .upload-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="file"] {
+      flex: 1 1 240px;
+      min-height: 44px;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button {
+      min-height: 44px;
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: var(--btn-disabled-bg);
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .banner {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+    }
+
+    .banner.safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe-text);
+    }
+
+    .banner.look {
+      background: var(--look-bg);
+      border-color: var(--look-border);
+      color: var(--look-text);
+    }
+
+    .banner.stop {
+      background: var(--stop-bg);
+      border-color: var(--stop-border);
+      color: var(--stop-text);
+    }
+
+    .banner-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .flag-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .flag-list li {
+      margin-bottom: 4px;
+    }
+
+    .error-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 6px;
+      border: 2px solid var(--stop-border);
+      background: var(--stop-bg);
+      color: var(--stop-text);
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tr.low-conf {
+      background: var(--look-bg);
+      color: var(--look-text);
+    }
+
+    tr.missing-req {
+      background: var(--stop-bg);
+      color: var(--stop-text);
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Invoice Checker</h1>
+    <p class="subtitle">Upload a supplier invoice (PDF, PNG, JPG, or WebP, max 8 MB) to extract fields and run payment checks.</p>
+
+    <form id="upload-form" class="upload-box" novalidate>
+      <div class="upload-row">
+        <label for="file-input" class="hidden">Invoice file</label>
+        <input
+          id="file-input"
+          name="file"
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
+        />
+        <button id="check-btn" type="submit">Check Invoice</button>
+      </div>
+      <p class="hint">The AI only reads the document. Totals, dates, and duplicates are checked by code.</p>
+    </form>
+
+    <div id="error-box" class="error-box hidden" role="alert"></div>
+    <p id="loading-msg" class="status-msg hidden" aria-live="polite">Reading invoice and running checks...</p>
+
+    <section id="results" class="hidden" aria-live="polite">
+      <div id="verdict-banner" class="banner" role="status">
+        <p id="verdict-title" class="banner-title"></p>
+        <p id="verdict-summary"></p>
+        <ul id="flag-list" class="flag-list"></ul>
+      </div>
+
+      <div class="actions">
+        <button id="approve-btn" type="button">Approve &amp; Log Invoice</button>
+        <span id="approve-status" role="status"></span>
+      </div>
+
+      <h2>Extracted Fields</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Value</th>
+              <th class="num">Confidence</th>
+            </tr>
+          </thead>
+          <tbody id="fields-body"></tbody>
+        </table>
+      </div>
+
+      <h2>Line Items</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit Price</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+      </div>
+
+      <h2>Totals</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th class="num">Amount</th>
+              <th class="num">Confidence</th>
+            </tr>
+          </thead>
+          <tbody id="totals-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-label="Recently approved invoices">
+      <h2>Approved Log (SQLite)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Invoice #</th>
+              <th>Date</th>
+              <th class="num">Total</th>
+              <th>Verdict</th>
+              <th>Approved At</th>
+            </tr>
+          </thead>
+          <tbody id="approved-body">
+            <tr><td colspan="6">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MAX_BYTES = 8 * 1024 * 1024;
+    const ALLOWED_EXTS = [".pdf", ".png", ".jpg", ".jpeg", ".webp"];
+
+    const form = document.getElementById("upload-form");
+    const fileInput = document.getElementById("file-input");
+    const checkBtn = document.getElementById("check-btn");
+    const errorBox = document.getElementById("error-box");
+    const loadingMsg = document.getElementById("loading-msg");
+    const resultsSection = document.getElementById("results");
+    const verdictBanner = document.getElementById("verdict-banner");
+    const verdictTitle = document.getElementById("verdict-title");
+    const verdictSummary = document.getElementById("verdict-summary");
+    const flagList = document.getElementById("flag-list");
+    const approveBtn = document.getElementById("approve-btn");
+    const approveStatus = document.getElementById("approve-status");
+    const fieldsBody = document.getElementById("fields-body");
+    const itemsBody = document.getElementById("items-body");
+    const totalsBody = document.getElementById("totals-body");
+    const approvedBody = document.getElementById("approved-body");
+
+    let currentCheck = null;
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove("hidden");
+    }
+
+    function clearError() {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+    }
+
+    function formatConf(value) {
+      if (value === null || value === undefined || Number.isNaN(Number(value))) {
+        return "—";
+      }
+      return `${Math.round(Number(value) * 100)}%`;
+    }
+
+    function formatMoney(value, currency) {
+      if (value === null || value === undefined || Number.isNaN(Number(value))) {
+        return "Missing";
+      }
+      const prefix = currency ? `${currency} ` : "";
+      return `${prefix}${Number(value).toFixed(2)}`;
+    }
+
+    function makeCell(text, className = "") {
+      const td = document.createElement("td");
+      td.textContent = text;
+      if (className) td.className = className;
+      return td;
+    }
+
+    function renderVerdict(verdict, flags) {
+      verdictBanner.className = `banner ${verdict}`;
+      flagList.innerHTML = "";
+
+      if (verdict === "safe") {
+        verdictTitle.textContent = "SAFE TO APPROVE";
+        verdictSummary.textContent = "All automated checks passed. No issues found.";
+      } else if (verdict === "look") {
+        verdictTitle.textContent = "NEEDS A HUMAN LOOK";
+        verdictSummary.textContent = "Review the flagged items below against the original document before approving.";
+      } else {
+        verdictTitle.textContent = "STOP — DO NOT APPROVE";
+        verdictSummary.textContent = "Critical issues were found. Approval is disabled until resolved.";
+      }
+
+      for (const flag of flags) {
+        const li = document.createElement("li");
+        const tag = flag.severity === "stop" ? "[STOP] " : "[LOOK] ";
+        li.textContent = tag + flag.message;
+        flagList.appendChild(li);
+      }
+
+      approveBtn.disabled = verdict === "stop";
+      approveStatus.textContent = "";
+    }
+
+    function renderFields(extracted) {
+      fieldsBody.innerHTML = "";
+      const conf = extracted.confidence || {};
+      const rows = [
+        { key: "vendor", label: "Vendor", value: extracted.vendor, required: true },
+        { key: "invoice_number", label: "Invoice number", value: extracted.invoice_number, required: true },
+        { key: "invoice_date", label: "Invoice date", value: extracted.invoice_date, required: true },
+        { key: "due_date", label: "Due date", value: extracted.due_date, required: false },
+        { key: "currency", label: "Currency", value: extracted.currency, required: false },
+        { key: "notes", label: "Reader notes", value: extracted.notes, required: false, noConf: true },
+      ];
+
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        const c = row.noConf ? null : conf[row.key];
+        const isMissing = row.value === null || row.value === undefined || String(row.value).trim() === "";
+
+        if (row.required && isMissing) {
+          tr.className = "missing-req";
+        } else if (c !== null && c !== undefined && Number(c) < 0.85) {
+          tr.className = "low-conf";
+        }
+
+        tr.appendChild(makeCell(row.label));
+        tr.appendChild(makeCell(isMissing ? "Missing / null" : String(row.value)));
+        tr.appendChild(makeCell(row.noConf ? "—" : formatConf(c), "num"));
+        fieldsBody.appendChild(tr);
+      }
+    }
+
+    function renderLineItems(extracted) {
+      itemsBody.innerHTML = "";
+      const items = Array.isArray(extracted.line_items) ? extracted.line_items : [];
+      const conf = extracted.confidence || {};
+
+      if (items.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.textContent = "No line items extracted.";
+        tr.appendChild(td);
+        itemsBody.appendChild(tr);
+        return;
+      }
+
+      for (const item of items) {
+        const tr = document.createElement("tr");
+        if (conf.line_items !== undefined && Number(conf.line_items) < 0.85) {
+          tr.className = "low-conf";
+        }
+        tr.appendChild(makeCell(item.description || "—"));
+        tr.appendChild(makeCell(item.qty ?? "—", "num"));
+        tr.appendChild(makeCell(item.unit_price !== null && item.unit_price !== undefined ? Number(item.unit_price).toFixed(2) : "—", "num"));
+        tr.appendChild(makeCell(item.amount !== null && item.amount !== undefined ? Number(item.amount).toFixed(2) : "—", "num"));
+        itemsBody.appendChild(tr);
+      }
+    }
+
+    function renderTotals(extracted) {
+      totalsBody.innerHTML = "";
+      const conf = extracted.confidence || {};
+      const currency = extracted.currency || "";
+      const rows = [
+        { key: "subtotal", label: "Subtotal", value: extracted.subtotal, required: false },
+        { key: "tax", label: "Tax", value: extracted.tax, required: false },
+        { key: "total", label: "Total", value: extracted.total, required: true },
+      ];
+
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+        const c = conf[row.key];
+        const isMissing = row.value === null || row.value === undefined;
+        if (row.required && isMissing) {
+          tr.className = "missing-req";
+        } else if (c !== null && c !== undefined && Number(c) < 0.85) {
+          tr.className = "low-conf";
+        }
+
+        tr.appendChild(makeCell(row.label));
+        tr.appendChild(makeCell(formatMoney(row.value, currency), "num"));
+        tr.appendChild(makeCell(formatConf(c), "num"));
+        totalsBody.appendChild(tr);
+      }
+    }
+
+    async function loadApprovedLog() {
+      try {
+        const res = await fetch("/api/approved");
+        if (!res.ok) return;
+        const data = await res.json();
+        approvedBody.innerHTML = "";
+
+        if (!data.items || data.items.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 6;
+          td.textContent = "No invoices approved yet.";
+          tr.appendChild(td);
+          approvedBody.appendChild(tr);
+          return;
+        }
+
+        for (const item of data.items) {
+          const tr = document.createElement("tr");
+          tr.appendChild(makeCell(item.vendor));
+          tr.appendChild(makeCell(item.invoice_number));
+          tr.appendChild(makeCell(item.invoice_date));
+          tr.appendChild(makeCell(formatMoney(item.total, item.currency), "num"));
+          tr.appendChild(makeCell(item.verdict.toUpperCase()));
+          tr.appendChild(makeCell(item.approved_at.slice(0, 19).replace("T", " ") + " UTC"));
+          approvedBody.appendChild(tr);
+        }
+      } catch {
+        // Keep existing table state on transient fetch error
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError();
+
+      const file = fileInput.files[0];
+      if (!file) {
+        showError("No file selected. Choose a PDF, PNG, JPG, or WebP invoice file and try again.");
+        return;
+      }
+
+      const lowerName = file.name.toLowerCase();
+      const hasValidExt = ALLOWED_EXTS.some((ext) => lowerName.endsWith(ext));
+      if (!hasValidExt) {
+        showError("Unsupported file format. Please upload a PDF, PNG, JPG, or WebP file.");
+        return;
+      }
+
+      if (file.size === 0) {
+        showError("The selected file is empty. Please choose a valid invoice file.");
+        return;
+      }
+
+      if (file.size > MAX_BYTES) {
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        showError(`File is too large (${mb} MB). Please upload a file smaller than 8 MB.`);
+        return;
+      }
+
+      checkBtn.disabled = true;
+      loadingMsg.classList.remove("hidden");
+      resultsSection.classList.add("hidden");
+
+      try {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await fetch("/api/check", { method: "POST", body });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.detail || "Could not process this invoice. Check the file and try again.");
+          return;
+        }
+
+        currentCheck = data;
+        renderVerdict(data.verdict, data.flags);
+        renderFields(data.extracted);
+        renderLineItems(data.extracted);
+        renderTotals(data.extracted);
+        resultsSection.classList.remove("hidden");
+      } catch {
+        showError("Network error while uploading the invoice. Make sure the server is running and try again.");
+      } finally {
+        checkBtn.disabled = false;
+        loadingMsg.classList.add("hidden");
+      }
+    });
+
+    approveBtn.addEventListener("click", async () => {
+      if (!currentCheck || currentCheck.verdict === "stop") return;
+      clearError();
+      approveBtn.disabled = true;
+      approveStatus.textContent = "Saving...";
+
+      try {
+        const res = await fetch("/api/approve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            invoice: currentCheck.extracted,
+            filename: currentCheck.filename,
+          }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.detail || "Could not approve this invoice.");
+          approveStatus.textContent = "";
+          return;
+        }
+
+        approveStatus.textContent = `Approved and logged (ID #${data.approved_id}).`;
+        await loadApprovedLog();
+      } catch {
+        showError("Network error while saving approval. Please try again.");
+        approveBtn.disabled = false;
+        approveStatus.textContent = "";
+      }
+    });
+
+    loadApprovedLog();
+  </script>
+</body>
+</html>

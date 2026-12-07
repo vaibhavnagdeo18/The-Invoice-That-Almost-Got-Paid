@@ -1,0 +1,44 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 831 >>
+stream
+BT /F1 12 Tf 50 750 Td (INVOICE) Tj ET
+BT /F1 12 Tf 50 730 Td (Vendor: Acme Roadworks Ltd) Tj ET
+BT /F1 12 Tf 50 710 Td (Invoice Number: INV-2026-001) Tj ET
+BT /F1 12 Tf 50 690 Td (Invoice Date: 2026-11-15) Tj ET
+BT /F1 12 Tf 50 670 Td (Due Date: 2026-12-15) Tj ET
+BT /F1 12 Tf 50 650 Td (Currency: GBP) Tj ET
+BT /F1 12 Tf 50 630 Td (------------------------------------------------------------) Tj ET
+BT /F1 12 Tf 50 610 Td (Asphalt patching \(sq m\)       | Qty: 10 | Unit: 65.00 | 650.00) Tj ET
+BT /F1 12 Tf 50 590 Td (Traffic cone hire \(days\)      | Qty: 7  | Unit: 50.00 | 350.00) Tj ET
+BT /F1 12 Tf 50 570 Td (------------------------------------------------------------) Tj ET
+BT /F1 12 Tf 50 550 Td (Subtotal: 1000.00) Tj ET
+BT /F1 12 Tf 50 530 Td (VAT \(20%\): 200.00) Tj ET
+BT /F1 12 Tf 50 510 Td (Total: 1200.00) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001123 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1193
+%%EOF
